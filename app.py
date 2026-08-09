@@ -22,7 +22,7 @@ from views import model_lab_view, snapshot, time_analysis
 
 st.set_page_config(
     page_title="Aylık Analiz · BDDK Veri Platformu",
-    page_icon="📊",
+    page_icon="favicon.svg",
     layout="wide",
 )
 st.markdown(f"<style>{RAW_CSS}</style>", unsafe_allow_html=True)

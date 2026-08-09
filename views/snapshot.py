@@ -129,7 +129,7 @@ def capital_composition(period_labels: list[str], selected_segments: list[str]) 
                 }],
             }
             with columns[index % ncols]:
-                st_echarts(options=option, height="270px")
+                st_echarts(options=option, height="270px", key=f"capital_composition_{index}_{group}")
     except Exception as exc:
         st.warning(f"Sermaye bileşimi oluşturulamadı: {exc}")
 
@@ -219,7 +219,11 @@ def risk_composition(period_label: str, selected_segments: list[str]) -> None:
             """,
             unsafe_allow_html=True,
         )
-        st_echarts(options=option, height=f"{max(455, 155 + 23 * len(weight_rows))}px")
+        st_echarts(
+            options=option,
+            height=f"{max(455, 155 + 23 * len(weight_rows))}px",
+            key=f"risk_composition_{group}",
+        )
 
 
 def ratio_formula_panel(period_label: str, selected_segments: list[str]) -> None:
@@ -348,7 +352,7 @@ def fx_position_panel(period_label: str, selected_segments: list[str]) -> None:
             """,
             unsafe_allow_html=True,
         )
-        st_echarts(options=option, height="390px")
+        st_echarts(options=option, height="390px", key=f"fx_position_{group}")
 
 
 def liquidity_maturity_panel(period_label: str, selected_segments: list[str]) -> None:
@@ -411,7 +415,7 @@ def liquidity_maturity_panel(period_label: str, selected_segments: list[str]) ->
             ],
         }
         with columns[index % ncols]:
-            st_echarts(options=option, height="390px")
+            st_echarts(options=option, height="390px", key=f"liquidity_maturity_{index}_{group}")
 
 
 def funding_composition_panel(period_label: str, selected_segments: list[str]) -> None:
@@ -473,7 +477,7 @@ def funding_composition_panel(period_label: str, selected_segments: list[str]) -
             }],
         }
         with columns[index % ncols]:
-            st_echarts(options=option, height="330px")
+            st_echarts(options=option, height="330px", key=f"funding_composition_{index}_{group}")
 
 
 def liquidity_stress_panel(period_label: str, selected_segments: list[str]) -> None:
@@ -619,7 +623,11 @@ def comparison_charts(data: pd.DataFrame, period_label: str) -> None:
             }],
         }
         with columns[index % ncols]:
-            st_echarts(options=option, height=f"{max(250, 100 + 34 * len(subset))}px")
+            st_echarts(
+                options=option,
+                height=f"{max(250, 100 + 34 * len(subset))}px",
+                key=f"comparison_{index}_{item}",
+            )
 
 
 def quality_panel(data: pd.DataFrame, expected_period_count: int) -> None:

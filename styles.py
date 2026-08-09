@@ -80,12 +80,24 @@ body,.stApp { background:var(--paper)!important; color:var(--ink); font-family:I
 .table-card { margin-top:0!important; }.source { display:flex; justify-content:space-between; color:#8d969f; font-size:9px; border-top:1px solid #edf0f2; padding-top:10px; }
 
 /* Bokeh-özgü ('.bk-*') selector'ların Streamlit DOM karşılıkları -- kozmetik, en iyi çaba. */
-.stButton>button[kind="primary"], .stDownloadButton>button[kind="primary"] { background:var(--green)!important; border-color:var(--green)!important; color:#fff!important; }
+.stButton>button[kind="primary"], .stDownloadButton>button[kind="primary"] { background:var(--green)!important; border-color:var(--green)!important; color:#fff!important; font-weight:700!important; }
+.stButton>button, .stDownloadButton>button { border-radius:9px!important; border-width:1.5px!important; font-weight:700!important; }
+.stButton>button[kind="secondary"], .stDownloadButton>button[kind="secondary"] { border-color:#20466d!important; color:#20466d!important; background:#fff!important; }
+.stButton>button[kind="secondary"]:hover, .stDownloadButton>button[kind="secondary"]:hover { border-color:#20466d!important; color:#fff!important; background:var(--green)!important; }
 [data-testid="stRadio"] label { font-weight:650!important; }
+[data-testid="stRadio"] label[data-checked="true"] p { color:#20466d!important; font-weight:800!important; }
+[data-baseweb="select"]>div, [data-testid="stTextInput"] input, [data-testid="stNumberInput"] input {
+  border-color:#b7c8d9!important; border-radius:9px!important;
+}
+[data-baseweb="select"]>div:focus-within { border-color:#20466d!important; box-shadow:0 0 0 1px #20466d!important; }
+[data-testid="stMultiSelect"] span[data-baseweb="tag"] { background:var(--green)!important; }
+[data-testid="stSlider"] [role="slider"] { background:var(--green)!important; border-color:var(--green)!important; }
 [data-testid="stAlert"] { border-radius:9px!important; }
 [data-testid="stTabs"] button[role="tab"] { font-size:12px!important; font-weight:750!important; }
 [data-testid="stTabs"] button[aria-selected="true"] { color:#20466d!important; border-color:#20466d!important; }
+[data-testid="stTabs"] [data-baseweb="tab-highlight"] { background-color:#20466d!important; }
 [data-testid="stHorizontalBlock"] { gap:14px!important; }
+[data-testid="stMetric"] { background:#fff; border:1px solid var(--line); border-radius:8px; padding:12px 14px; }
 
 @media(max-width:1000px) { .metrics-grid { grid-template-columns:repeat(2,minmax(0,1fr))!important; }.filter-toolbar { grid-template-columns:repeat(3,minmax(0,1fr))!important; }.donut-grid,.subchart-grid,.risk-grid,.formula-grid { grid-template-columns:repeat(2,minmax(0,1fr))!important; }.quality-summary,.risk-summary,.model-safety-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:650px) {

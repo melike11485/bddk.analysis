@@ -187,7 +187,7 @@ def trend_chart(
             ],
             "series": chart_series,
         }
-        st_echarts(options=option, height="430px")
+        st_echarts(options=option, height="430px", key="trend_chart")
     except Exception as exc:
         st.error(f"Grafik oluşturulamadı: {exc}")
 
@@ -246,7 +246,7 @@ def time_frequency_chart(data: pd.DataFrame, mode: str) -> None:
         ],
         "series": chart_series,
     }
-    st_echarts(options=option, height="480px")
+    st_echarts(options=option, height="480px", key=f"time_frequency_{mode}")
 
 
 def start_end_chart(data: pd.DataFrame) -> None:
@@ -275,7 +275,7 @@ def start_end_chart(data: pd.DataFrame) -> None:
         ],
         "series": chart_series,
     }
-    st_echarts(options=option, height="460px")
+    st_echarts(options=option, height="460px", key="start_end_chart")
 
 
 def series_table(data: pd.DataFrame) -> None:

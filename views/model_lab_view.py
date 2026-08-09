@@ -116,7 +116,7 @@ def model_holdout_chart(data: pd.DataFrame) -> None:
             },
         ],
     }
-    st_echarts(options=option, height="420px")
+    st_echarts(options=option, height="420px", key="model_holdout_chart")
 
 
 def component_contribution_chart(data: pd.DataFrame) -> None:
@@ -149,7 +149,7 @@ def component_contribution_chart(data: pd.DataFrame) -> None:
             },
         ],
     }
-    st_echarts(options=option, height="430px")
+    st_echarts(options=option, height="430px", key="component_contribution_chart")
 
 
 def syr_context_chart(data: pd.DataFrame) -> None:
@@ -176,7 +176,7 @@ def syr_context_chart(data: pd.DataFrame) -> None:
             },
         ],
     }
-    st_echarts(options=option, height="370px")
+    st_echarts(options=option, height="370px", key="syr_context_chart")
 
 
 def stress_syr_chart(data: pd.DataFrame) -> None:
@@ -201,7 +201,7 @@ def stress_syr_chart(data: pd.DataFrame) -> None:
             },
         }],
     }
-    st_echarts(options=option, height="360px")
+    st_echarts(options=option, height="360px", key="stress_syr_chart")
 
 
 def model_source_status_table(macro_result: TCMBMacroResult | None = None) -> pd.DataFrame:
@@ -254,7 +254,7 @@ def component_model_chart(component) -> None:
             {"name": "Random Forest", "type": "line", "data": data[rf_column].round(3).tolist(), "symbolSize": 4, "lineStyle": {"width": 2, "type": "dashed", "color": "#4f7fb0"}, "itemStyle": {"color": "#4f7fb0"}},
         ],
     }
-    st_echarts(options=option, height="390px")
+    st_echarts(options=option, height="390px", key=f"component_model_chart_{component.label}")
 
 
 def selector_explanation(component, *, sarimax_features=None, xgboost_features=None) -> None:
