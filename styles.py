@@ -99,6 +99,18 @@ body,.stApp { background:var(--paper)!important; color:var(--ink); font-family:I
 [data-testid="stHorizontalBlock"] { gap:14px!important; }
 [data-testid="stMetric"] { background:#fff; border:1px solid var(--line); border-radius:8px; padding:12px 14px; }
 
+.compact-title { margin:6px 0 0; font:750 26px/1.2 Inter,ui-sans-serif,system-ui,sans-serif; letter-spacing:-.5px; color:var(--ink); }
+div[data-testid="stRadio"] > div[role="radiogroup"] { gap:6px!important; }
+div[data-testid="stRadio"] label {
+  border:1.5px solid #b7c8d9!important; border-radius:24px!important; padding:6px 16px!important;
+  background:#fff!important; margin:0!important; transition:background .12s,color .12s;
+}
+div[data-testid="stRadio"] label:has(input:checked) {
+  background:var(--green)!important; border-color:var(--green)!important;
+}
+div[data-testid="stRadio"] label:has(input:checked) p { color:#fff!important; }
+div[data-testid="stRadio"] label div:first-child { display:none!important; }
+
 @media(max-width:1000px) { .metrics-grid { grid-template-columns:repeat(2,minmax(0,1fr))!important; }.filter-toolbar { grid-template-columns:repeat(3,minmax(0,1fr))!important; }.donut-grid,.subchart-grid,.risk-grid,.formula-grid { grid-template-columns:repeat(2,minmax(0,1fr))!important; }.quality-summary,.risk-summary,.model-safety-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:650px) {
   .dashboard-content { padding:12px 8px 34px; }

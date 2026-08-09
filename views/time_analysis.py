@@ -35,6 +35,7 @@ from data_access import (
     require_selection,
     selected_series,
 )
+from ui_helpers import popover_multiselect
 from views.snapshot import capital_composition, fx_position_panel, liquidity_maturity_panel
 
 TIME_VIEWS = ["Dönem seyri", "Başlangıç–bitiş", "Çeyreklik", "Yıllık", "Veri tablosu", "Veri kalitesi"]
@@ -83,11 +84,11 @@ def _filter_panel(module_type: str) -> None:
 
     col3, col4, col5 = st.columns([1.3, 1, 1])
     with col3:
-        st.multiselect("Dönemler", PERIOD_LABELS, key="periods")
+        popover_multiselect("Dönemler", PERIOD_LABELS, "periods")
     with col4:
-        st.multiselect("Kırılımlar", list(SEGMENT_IDS), key="segments")
+        popover_multiselect("Kırılımlar", list(SEGMENT_IDS), "segments")
     with col5:
-        st.multiselect("Göstergeler", list(config["items"]), key="indicators")
+        popover_multiselect("Göstergeler", list(config["items"]), "indicators")
 
     if st.button("BDDK verisini yenile", key="time_refresh", type="primary"):
         fetch_series.clear()
@@ -396,11 +397,6 @@ def _detail_download_section(selected_periods: list[str], selected_segments: lis
 def render(module_type: str) -> None:
     _init_state(module_type)
     config = ANALYSIS_MODULES[module_type]
-    st.markdown(
-        f"<section class='analysis-page-heading'><span>{config['eyebrow']} · ZAMAN SERİSİ</span>"
-        f"<h2>Zaman analizi</h2><p>{config['description']}</p></section>",
-        unsafe_allow_html=True,
-    )
     _filter_panel(module_type)
 
     col1, col2 = st.columns([2, 1])

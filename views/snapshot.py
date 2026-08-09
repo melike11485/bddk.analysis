@@ -30,6 +30,7 @@ from data_access import (
     format_value,
     snapshot_series,
 )
+from ui_helpers import popover_multiselect
 
 _RATE_GAP_TENORS = ("7 Gün", "1 Ay", "3 Ay", "12 Ay")
 _RATE_GAP_TENOR_MONTHS = {"7 Gün": 0.25, "1 Ay": 1.0, "3 Ay": 3.0, "12 Ay": 12.0}
@@ -64,9 +65,9 @@ def _filter_panel(module_type: str) -> tuple[str, list[str], list[str]]:
     with col1:
         period_label = st.selectbox("Analiz dönemi", PERIOD_LABELS, key="snapshot_period")
     with col2:
-        segments = st.multiselect("Kırılımlar", list(SEGMENT_IDS), key="snapshot_segments")
+        segments = popover_multiselect("Kırılımlar", list(SEGMENT_IDS), "snapshot_segments")
     with col3:
-        items = st.multiselect("Göstergeler", list(config["items"]), key="snapshot_indicators")
+        items = popover_multiselect("Göstergeler", list(config["items"]), "snapshot_indicators")
     with col4:
         st.write("")
         if st.button("BDDK verisini yenile", key="snapshot_refresh", type="primary"):
@@ -706,11 +707,6 @@ def _snapshot_subview(
 def render(module_type: str) -> None:
     _init_state(module_type)
     config = ANALYSIS_MODULES[module_type]
-    st.markdown(
-        f"<section class='analysis-page-heading'><span>{config['eyebrow']}</span>"
-        f"<h2>Dönemsel analiz</h2><p>{config['description']}</p></section>",
-        unsafe_allow_html=True,
-    )
     period_label, selected_segments, selected_items = _filter_panel(module_type)
     st.markdown("<div class='view-label'>Dönemsel görünüm</div>", unsafe_allow_html=True)
     selected_view = st.selectbox(

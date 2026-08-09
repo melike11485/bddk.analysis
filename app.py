@@ -27,56 +27,25 @@ st.set_page_config(
 )
 st.markdown(f"<style>{RAW_CSS}</style>", unsafe_allow_html=True)
 
-st.markdown(
-    "<div class='page-heading'><span>BDDK VERİ PLATFORMU</span>"
-    "<h1>Aylık Analiz</h1>"
-    "<p>Resmî BDDK aylık bülteni ve TCMB makro serileriyle banka grubu risk analizi.</p></div>",
-    unsafe_allow_html=True,
-)
+# Şu an tek modül kurulu (Sermaye Yeterliliği) -- kaynaktaki "Risk alanı"
+# seçicisi tek seçenekle anlamsız olduğu için gösterilmiyor, değer sabit.
+module_type = list(ANALYSIS_MODULES)[0]
+st.session_state.setdefault("module_type", module_type)
 
-# --- Risk alanı (module_type) --------------------------------------------
-module_options = list(ANALYSIS_MODULES)
-st.session_state.setdefault("module_type", module_options[0])
-st.session_state.setdefault("prev_module_type", st.session_state["module_type"])
-
-module_type = st.radio(
-    "Risk alanı", module_options, key="module_type", horizontal=True,
-)
-
-if module_type != st.session_state["prev_module_type"]:
-    # Kaynaktaki `sync_analysis_module` karşılığı: modül değiştiğinde bağımlı
-    # widget'ların varsayılanlarını modül konfigürasyonuna göre sıfırla.
-    # (Şu an ANALYSIS_MODULES yalnız "Sermaye Yeterliliği"yi tanımladığı için
-    # bu dal bugün hiç tetiklenmez; ileride ikinci modül eklenirse aktifleşir.)
-    config = ANALYSIS_MODULES[module_type]
-    st.session_state["indicators"] = list(config["defaults"])
-    st.session_state["snapshot_indicators"] = list(config["defaults"])
-    st.session_state["snapshot_view"] = config["views"][0]
-    st.session_state["snapshot_chart_type"] = "Sütun"
-    if module_type != "Sermaye Yeterliliği" and st.session_state.get("analysis_type") == "Analiz modeli":
-        st.session_state["analysis_type"] = "Dönemsel analiz"
-    st.session_state["prev_module_type"] = module_type
-    st.rerun()
-
-# --- Çalışma alanı (analysis_type) ----------------------------------------
-# Tahmin modeli yalnız "Sermaye Yeterliliği" için kurulu.
-analysis_options = (
-    ["Dönemsel analiz", "Zaman analizi", "Analiz modeli"]
-    if module_type == "Sermaye Yeterliliği"
-    else ["Dönemsel analiz", "Zaman analizi"]
-)
+analysis_options = ["Dönemsel analiz", "Zaman analizi", "Analiz modeli"]
 if st.session_state.get("analysis_type") not in analysis_options:
     st.session_state["analysis_type"] = analysis_options[0]
 
-label_col, select_col = st.columns([1, 4])
-with label_col:
+title_col, nav_col = st.columns([2, 3])
+with title_col:
     st.markdown(
-        "<div class='analysis-selector-label' style='padding-top:10px;'>Çalışma alanı</div>",
+        "<h1 class='compact-title'>Sermaye Yeterliliği Analizi</h1>",
         unsafe_allow_html=True,
     )
-with select_col:
-    analysis_type = st.selectbox(
-        "Analiz türü", analysis_options, key="analysis_type", label_visibility="collapsed",
+with nav_col:
+    analysis_type = st.radio(
+        "Çalışma alanı", analysis_options, key="analysis_type",
+        horizontal=True, label_visibility="collapsed",
     )
 
 st.divider()

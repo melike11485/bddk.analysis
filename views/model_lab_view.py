@@ -747,15 +747,6 @@ def _run_blocking(segment: str) -> tuple[pd.DataFrame, TCMBMacroResult, object]:
 
 def render() -> None:
     st.markdown(
-        "<section class='analysis-page-heading'><span>MODEL LABORATUVARI · 2014'TEN İTİBAREN</span>"
-        "<h2>Özkaynak, RAV ve şok aktarım analizi</h2>"
-        "<p>Faiz, kur ve kredi kalitesi değiştiğinde banka gruplarının "
-        "özkaynaklarını, risk ağırlıklı varlıklarını ve bilanço konumlarını "
-        "nasıl yönettiğini inceleyin.</p></section>",
-        unsafe_allow_html=True,
-    )
-
-    st.markdown(
         "<div class='panel-heading'><h2>Modeli çalıştır</h2>"
         "<p>Sektör, mevduat, katılım, kalkınma/yatırım veya sahiplik "
         "kırılımını seçin.</p></div>",
