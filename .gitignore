@@ -1,0 +1,17 @@
+# dependencies
+/.venv/
+__pycache__/
+*.py[cod]
+
+# testing
+/.pytest_cache/
+
+# env files (can opt-in for committing if needed)
+.env*
+!.env.example
+
+# misc
+.DS_Store
+
+# streamlit
+/.streamlit/secrets.toml

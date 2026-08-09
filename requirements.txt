@@ -1,0 +1,9 @@
+streamlit>=1.38,<2
+streamlit-echarts==0.4.0
+pandas==2.3.3
+requests==2.34.2
+arch==8.0.0
+scikit-learn>=1.5,<2
+statsmodels>=0.14.6,<0.15
+xgboost>=3.0,<4
+python-dotenv>=1.0,<2
