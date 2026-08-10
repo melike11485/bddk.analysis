@@ -600,10 +600,15 @@ def model_result_view(result, *, monthly_data: pd.DataFrame, macro_result: TCMBM
         ignore_index=True,
     )
     segment_slug = result.segment.lower().replace(" ", "_")
+    component_detail_tables = {
+        f"hedef_{component.label.replace(' ', '_')}_aylik_detay.csv": component.holdout_forecasts
+        for component in (result.equity, result.rav, result.credit_rav)
+    }
     zip_bytes = _build_full_export_zip({
         "bilesen_gecmisi.csv": component_table,
         "sonraki_ay_tahmini.csv": future_summary,
         "kilitli_test_karsilastirma.csv": comparison_summary,
+        **component_detail_tables,
         "benchmark_ozet.csv": benchmark_summary(result).round(3),
         "duraganlik_raporu.csv": stationarity,
         "model_veri_seti.csv": export_data,
@@ -618,7 +623,7 @@ def model_result_view(result, *, monthly_data: pd.DataFrame, macro_result: TCMBM
         mime="application/zip",
         key="full_results_download",
         type="primary",
-        help="Bileşen geçmişi, sonraki ay tahmini, kilitli test kıyası, durağanlık raporu ve kaynak veriyi tek dosyada indirir.",
+        help="Bileşen geçmişi, 3 hedefin (yasal özkaynak/toplam RAV/kredi riski) aylık detayı, sonraki ay tahmini, kilitli test kıyası, durağanlık raporu ve kaynak veriyi tek dosyada indirir.",
     )
 
     tab_labels = [
