@@ -28,6 +28,7 @@ burada da tanımlı bırakıldı ve çağrılmıyor.
 
 from __future__ import annotations
 
+import zipfile
 from io import BytesIO
 
 import numpy as np
@@ -495,6 +496,19 @@ def _detail_item_view(result, selected_label: str) -> None:
     _table(history.round(3), height=300)
 
 
+def _build_full_export_zip(tables: dict[str, pd.DataFrame]) -> bytes:
+    """Bir çalıştırmadaki tüm tabloları (bileşen geçmişi, tahmin, kıyas,
+    durağanlık, kaynak veri, kalite) tek bir ZIP içinde CSV olarak paketler."""
+    buffer = BytesIO()
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
+        for filename, frame in tables.items():
+            if frame is None or frame.empty:
+                continue
+            csv_bytes = frame.to_csv(index=False, sep=";", decimal=",").encode("utf-8-sig")
+            archive.writestr(filename, csv_bytes)
+    return buffer.getvalue()
+
+
 def model_result_view(result, *, monthly_data: pd.DataFrame, macro_result: TCMBMacroResult | None = None) -> None:
     components = result.component_history.copy()
     component_table = components.tail(24).copy()
@@ -575,6 +589,36 @@ def model_result_view(result, *, monthly_data: pd.DataFrame, macro_result: TCMBM
         </div>
         """,
         unsafe_allow_html=True,
+    )
+
+    comparison_summary = pd.concat(
+        [
+            result.equity.comparison.assign(Hedef=result.equity.label),
+            result.rav.comparison.assign(Hedef=result.rav.label),
+            result.credit_rav.comparison.assign(Hedef=result.credit_rav.label),
+        ],
+        ignore_index=True,
+    )
+    segment_slug = result.segment.lower().replace(" ", "_")
+    zip_bytes = _build_full_export_zip({
+        "bilesen_gecmisi.csv": component_table,
+        "sonraki_ay_tahmini.csv": future_summary,
+        "kilitli_test_karsilastirma.csv": comparison_summary,
+        "benchmark_ozet.csv": benchmark_summary(result).round(3),
+        "duraganlik_raporu.csv": stationarity,
+        "model_veri_seti.csv": export_data,
+        "tcmb_makro_veri_seti.csv": macro_export,
+        "veri_kalitesi.csv": quality,
+        "makro_veri_kalitesi.csv": macro_quality,
+    })
+    st.download_button(
+        "Tüm sonuçları indir (ZIP)",
+        data=zip_bytes,
+        file_name=f"bddk_{segment_slug}_model_sonuclari.zip",
+        mime="application/zip",
+        key="full_results_download",
+        type="primary",
+        help="Bileşen geçmişi, sonraki ay tahmini, kilitli test kıyası, durağanlık raporu ve kaynak veriyi tek dosyada indirir.",
     )
 
     tab_labels = [
@@ -731,6 +775,7 @@ def model_result_view(result, *, monthly_data: pd.DataFrame, macro_result: TCMBM
 # Üst düzey render
 # ---------------------------------------------------------------------------
 
+@st.cache_data(ttl=3600, show_spinner=False)
 def _run_blocking(segment: str) -> tuple[pd.DataFrame, TCMBMacroResult, object]:
     data = fetch_series("Ocak 2014", PERIOD_LABELS[-1], (segment,), EXTENDED_MODEL_ITEMS)
     macro_result = fetch_tcmb_model_data()
