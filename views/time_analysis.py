@@ -24,18 +24,16 @@ from data_access import (
     ANALYSIS_MODULES,
     COLORS,
     LABEL_TO_PERIOD,
-    PERIOD_INDEX,
     PERIOD_LABELS,
     SEGMENT_IDS,
     build_quality_table,
     fetch_detail,
     fetch_series,
     format_value,
-    ordered_periods,
     require_selection,
     selected_series,
 )
-from ui_helpers import popover_multiselect
+from ui_helpers import popover_multiselect, popover_select
 from views.snapshot import capital_composition, fx_position_panel, liquidity_maturity_panel
 
 TIME_VIEWS = ["Dönem seyri", "Başlangıç–bitiş", "Çeyreklik", "Yıllık", "Veri tablosu", "Veri kalitesi"]
@@ -51,8 +49,6 @@ def _table(data: pd.DataFrame, *, height: int = 300) -> None:
 
 def _init_state(module_type: str) -> None:
     config = ANALYSIS_MODULES[module_type]
-    st.session_state.setdefault("time_start_period", "Ocak 2014")
-    st.session_state.setdefault("time_end_period", "Mayıs 2026")
     st.session_state.setdefault("periods", PERIOD_LABELS.copy())
     st.session_state.setdefault("segments", ["Kamu", "Yerli Özel"])
     st.session_state.setdefault("indicators", list(config["defaults"]))
@@ -60,40 +56,25 @@ def _init_state(module_type: str) -> None:
     st.session_state.setdefault("time_view", "Dönem seyri")
 
 
-def _sync_time_periods() -> None:
-    start, end = ordered_periods(
-        st.session_state["time_start_period"], st.session_state["time_end_period"]
-    )
-    st.session_state["periods"] = [
-        label for label, period in zip(PERIOD_LABELS, PERIOD_INDEX) if start <= period <= end
-    ]
-
-
-def _filter_panel(module_type: str) -> None:
-    st.markdown(
-        "<div class='filter-heading'><h2>Analiz filtreleri</h2>"
-        "<p>Görmek istediğiniz seçenekleri kutulardan işaretleyin.</p></div>",
-        unsafe_allow_html=True,
-    )
+def _filter_panel(module_type: str) -> tuple[str, str]:
     config = ANALYSIS_MODULES[module_type]
-    col1, col2 = st.columns(2)
+    col1, col2, col3, col4, col5, col6 = st.columns([1.2, 1, 1, 1, 1, 0.8])
     with col1:
-        st.selectbox("Başlangıç dönemi", PERIOD_LABELS, key="time_start_period", on_change=_sync_time_periods)
-    with col2:
-        st.selectbox("Bitiş dönemi", PERIOD_LABELS, key="time_end_period", on_change=_sync_time_periods)
-
-    col3, col4, col5 = st.columns([1.3, 1, 1])
-    with col3:
         popover_multiselect("Dönemler", PERIOD_LABELS, "periods")
-    with col4:
+    with col2:
         popover_multiselect("Kırılımlar", list(SEGMENT_IDS), "segments")
-    with col5:
+    with col3:
         popover_multiselect("Göstergeler", list(config["items"]), "indicators")
-
-    if st.button("BDDK verisini yenile", key="time_refresh", type="primary"):
-        fetch_series.clear()
-        fetch_detail.clear()
-        st.toast("Veri önbelleği yenilendi")
+    with col4:
+        selected_view = popover_select("Görünüm", TIME_VIEWS, "time_view")
+    with col5:
+        selected_range = popover_select("Grafik aralığı", ["1Y", "5Y", "Seçili dönem"], "view_range")
+    with col6:
+        st.write("")
+        if st.button("Yenile", key="time_refresh", type="primary", help="BDDK verisini yenile"):
+            fetch_series.clear()
+            fetch_detail.clear()
+            st.toast("Veri önbelleği yenilendi")
 
     selected_periods, selected_segments_v, selected_items_v = (
         st.session_state["periods"], st.session_state["segments"], st.session_state["indicators"],
@@ -106,6 +87,7 @@ def _filter_panel(module_type: str) -> None:
             f"Resmî BDDK aylık verisi · {module_type} · "
             f"{ordered[0]}–{ordered[-1]} · {len(selected_segments_v) * len(selected_items_v)} seri"
         )
+    return selected_view, selected_range
 
 
 # ---------------------------------------------------------------------------
@@ -396,14 +378,7 @@ def _detail_download_section(selected_periods: list[str], selected_segments: lis
 
 def render(module_type: str) -> None:
     _init_state(module_type)
-    config = ANALYSIS_MODULES[module_type]
-    _filter_panel(module_type)
-
-    col1, col2 = st.columns([2, 1])
-    with col1:
-        selected_view = st.selectbox("Zaman görünümü", TIME_VIEWS, key="time_view")
-    with col2:
-        selected_range = st.selectbox("Grafik görünümü", ["1Y", "5Y", "Seçili dönem"], key="view_range")
+    selected_view, selected_range = _filter_panel(module_type)
 
     _time_subview(
         module_type, selected_view,

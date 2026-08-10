@@ -30,7 +30,7 @@ from data_access import (
     format_value,
     snapshot_series,
 )
-from ui_helpers import popover_multiselect
+from ui_helpers import popover_multiselect, popover_select
 
 _RATE_GAP_TENORS = ("7 Gün", "1 Ay", "3 Ay", "12 Ay")
 _RATE_GAP_TENOR_MONTHS = {"7 Gün": 0.25, "1 Ay": 1.0, "3 Ay": 3.0, "12 Ay": 12.0}
@@ -54,23 +54,20 @@ def _init_state(module_type: str) -> None:
     st.session_state.setdefault("snapshot_view", config["views"][0])
 
 
-def _filter_panel(module_type: str) -> tuple[str, list[str], list[str]]:
-    st.markdown(
-        "<div class='filter-heading'><h2>Analiz filtreleri</h2>"
-        "<p>Tek dönem, banka grubu ve göstergeleri seçin.</p></div>",
-        unsafe_allow_html=True,
-    )
+def _filter_panel(module_type: str) -> tuple[str, list[str], list[str], str]:
     config = ANALYSIS_MODULES[module_type]
-    col1, col2, col3, col4 = st.columns([1, 1, 1, 0.6])
+    col1, col2, col3, col4, col5 = st.columns([1, 1, 1, 1, 0.6])
     with col1:
-        period_label = st.selectbox("Analiz dönemi", PERIOD_LABELS, key="snapshot_period")
+        period_label = popover_select("Dönem", PERIOD_LABELS, "snapshot_period")
     with col2:
         segments = popover_multiselect("Kırılımlar", list(SEGMENT_IDS), "snapshot_segments")
     with col3:
         items = popover_multiselect("Göstergeler", list(config["items"]), "snapshot_indicators")
     with col4:
+        selected_view = popover_select("Görünüm", config["views"], "snapshot_view")
+    with col5:
         st.write("")
-        if st.button("BDDK verisini yenile", key="snapshot_refresh", type="primary"):
+        if st.button("Yenile", key="snapshot_refresh", type="primary", help="BDDK verisini yenile"):
             fetch_series.clear()
             fetch_detail.clear()
             st.toast("Veri önbelleği yenilendi")
@@ -81,7 +78,7 @@ def _filter_panel(module_type: str) -> tuple[str, list[str], list[str]]:
         st.success(message)
     else:
         st.warning(message)
-    return period_label, segments, items
+    return period_label, segments, items, selected_view
 
 
 # ---------------------------------------------------------------------------
@@ -706,10 +703,5 @@ def _snapshot_subview(
 
 def render(module_type: str) -> None:
     _init_state(module_type)
-    config = ANALYSIS_MODULES[module_type]
-    period_label, selected_segments, selected_items = _filter_panel(module_type)
-    st.markdown("<div class='view-label'>Dönemsel görünüm</div>", unsafe_allow_html=True)
-    selected_view = st.selectbox(
-        "Dönemsel görünüm", config["views"], key="snapshot_view", label_visibility="collapsed",
-    )
+    period_label, selected_segments, selected_items, selected_view = _filter_panel(module_type)
     _snapshot_subview(module_type, selected_view, period_label, selected_segments, selected_items)

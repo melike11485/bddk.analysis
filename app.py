@@ -36,19 +36,14 @@ analysis_options = ["Dönemsel analiz", "Zaman analizi", "Analiz modeli"]
 if st.session_state.get("analysis_type") not in analysis_options:
     st.session_state["analysis_type"] = analysis_options[0]
 
-title_col, nav_col = st.columns([2, 3])
-with title_col:
-    st.markdown(
-        "<h1 class='compact-title'>Sermaye Yeterliliği Analizi</h1>",
-        unsafe_allow_html=True,
-    )
-with nav_col:
-    analysis_type = st.radio(
-        "Çalışma alanı", analysis_options, key="analysis_type",
-        horizontal=True, label_visibility="collapsed",
-    )
-
-st.divider()
+st.markdown(
+    "<h1 class='compact-title'>Sermaye Yeterliliği Analizi</h1>",
+    unsafe_allow_html=True,
+)
+analysis_type = st.radio(
+    "Çalışma alanı", analysis_options, key="analysis_type",
+    horizontal=True, label_visibility="collapsed",
+)
 
 # --- Dispatcher -------------------------------------------------------------
 if analysis_type == "Dönemsel analiz":

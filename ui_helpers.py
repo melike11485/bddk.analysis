@@ -20,3 +20,22 @@ def popover_multiselect(
     with st.popover(count_label, use_container_width=True, help=help):
         st.multiselect(label, options, key=key, label_visibility="collapsed")
     return st.session_state.get(key, [])
+
+
+def popover_select(
+    label: str,
+    options: list[str],
+    key: str,
+    *,
+    help: str | None = None,
+    on_change=None,
+) -> str:
+    """Tek seçimlik bir seçeneği, kapalı bir buton arkasında (seçili değeri
+    gösteren) açılır bir panelde sunar -- sayfada yer kaplayan tam genişlikte
+    bir selectbox yerine."""
+    if st.session_state.get(key) not in options:
+        st.session_state[key] = options[0]
+    current = st.session_state[key]
+    with st.popover(f"{label} · {current}", use_container_width=True, help=help):
+        st.selectbox(label, options, key=key, label_visibility="collapsed", on_change=on_change)
+    return st.session_state[key]
